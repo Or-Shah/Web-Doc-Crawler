@@ -1,0 +1,4 @@
+downloads/
+.pytest_cache/
+__pycache__
+.vscode/

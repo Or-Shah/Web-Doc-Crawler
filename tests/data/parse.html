@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <!-- Base URL affects resolution of relative links -->
+    <base href="https://example.com/base/">
+
+    <!-- Normal <link> elements -->
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="icon" href="/favicon.ico">
+    <link rel="canonical" href="https://example.com/canonical">
+    <link rel="alternate" href="/feed.xml">
+    <link rel="alternate" hreflang="en" href="/en/page">
+    <link rel="alternate" hreflang="fr" href="/fr/page">
+    <link rel="preload" href="/static/app_preload.js">
+
+    <title>Link Extraction Test</title>
+</head>
+
+<body>
+
+    <!-- ========================================================= -->
+    <!-- 1. ABSOLUTE HTTP/HTTPS URLs -->
+    <!-- ========================================================= -->
+
+    <a href="https://example.com">HTTPS</a>
+    <a href="http://example.com">HTTP</a>
+
+    <a href="https://www.example.com/page1">HTTPS page</a>
+    <a href="http://www.example.com/page2">HTTP page</a>
+
+    <a href="https://example.com:8080/page3">Custom port</a>
+    <a href="https://example.com:443/page4">HTTPS port</a>
+
+    <a href="https://sub.example.com/page5">Subdomain</a>
+    <a href="https://a.b.c.example.com/page6">Deep subdomain</a>
+
+    <!-- ========================================================= -->
+    <!-- 2. RELATIVE URLS -->
+    <!-- ========================================================= -->
+
+    <a href="page.html">Relative file</a>
+    <a href="page_rel">Relative path</a>
+    <a href="article/123">Relative nested path</a>
+    <a href="./current.html">Current directory</a>
+    <a href="../parent.html">Parent directory</a>
+    <a href="../../root.html">Multiple parents</a>
+
+    <a href="images/photo.jpg">Relative image</a>
+    <a href="docs/index.html">Relative document</a>
+
+    <!-- ========================================================= -->
+    <!-- 3. ROOT-RELATIVE URLS -->
+    <!-- ========================================================= -->
+
+    <a href="/">Root</a>
+    <a href="/about">Root-relative</a>
+    <a href="/about-trailing/">Root-relative trailing slash</a>
+    <a href="/users/123/profile">Nested root-relative</a>
+
+    <!-- ========================================================= -->
+    <!-- 4. QUERY STRINGS -->
+    <!-- ========================================================= -->
+
+    <a href="?page=2">Query only</a>
+    <a href="?q=hello">Single query</a>
+    <a href="?q=hello&page=2&sort=desc">Multiple queries</a>
+
+    <a href="/search?q=hello">Path + query</a>
+    <a href="/search?q=hello%20world">Encoded query</a>
+    <a href="/search?q=a%2Fb">Encoded slash</a>
+
+    <!-- ========================================================= -->
+    <!-- 5. FRAGMENTS -->
+    <!-- ========================================================= -->
+
+    <a href="#top">Fragment only</a>
+    <a href="#comments">Another fragment</a>
+
+    <a href="/docs#installation">Path + fragment</a>
+    <a href="/docs?page=2#comments">Path + query + fragment</a>
+
+    <a href="https://example.com/docs#api">Absolute + fragment</a>
+
+    <!-- ========================================================= -->
+    <!-- 6. PROTOCOL-RELATIVE URLs -->
+    <!-- ========================================================= -->
+
+    <a href="//example.com/page7">Protocol relative</a>
+    <a href="//cdn.example.com/file1.js">CDN</a>
+    <a href="//api.example.com/users1">API</a>
+
+    <!-- ========================================================= -->
+    <!-- 7. SPECIAL SCHEMES -->
+    <!-- ========================================================= -->
+
+    <a href="mailto:user1@example.com">Email</a>
+    <a href="mailto:user2@example.com?subject=Hello">Email with query</a>
+
+    <a href="tel:+1234567890">Telephone</a>
+
+    <a href="sms:+0987654321">SMS</a>
+
+    <a href="ftp://ftp.example.com/file.txt">FTP</a>
+
+    <a href="file:///tmp/test.txt">File URL</a>
+
+    <a href="javascript:void(0)">JavaScript</a>
+    <a href="javascript:alert('hello')">JavaScript code</a>
+
+    <a href="data:text/plain,hello">Data URL</a>
+
+    <a href="blob:https://example.com/12345678-abcd">Blob URL</a>
+
+    <!-- ========================================================= -->
+    <!-- 8. URL CREDENTIALS -->
+    <!-- ========================================================= -->
+
+    <a href="https://user:password@example.com/private1">
+        Credentials
+    </a>
+
+    <a href="https://user@example.com/private2">
+        Username only
+    </a>
+
+    <!-- ========================================================= -->
+    <!-- 9. URL ENCODING -->
+    <!-- ========================================================= -->
+
+    <a href="/hello%20world">Encoded space</a>
+
+    <a href="/file%2Ehtml">Encoded dot</a>
+
+    <a href="/path/%E2%9C%93">Unicode encoded</a>
+
+    <a href="/search?q=%E2%98%83">Encoded Unicode query</a>
+
+    <!-- ========================================================= -->
+    <!-- 10. PATH EDGE CASES -->
+    <!-- ========================================================= -->
+
+    <a href="/foo/../bar">Parent traversal</a>
+    <a href="/foo/./bar">Current directory segment</a>
+    <a href="/foo//bar">Double slash</a>
+    <a href="//foo//bar">Multiple slashes</a>
+
+    <a href="/foo/.">Trailing dot segment</a>
+    <a href="/foo/..">Trailing parent segment</a>
+
+    <a href="/.well-known/security.txt">Well-known</a>
+
+    <!-- ========================================================= -->
+    <!-- 11. TRAILING / LEADING WHITESPACE -->
+    <!-- ========================================================= -->
+
+    <a href=" /leading-space">Leading space</a>
+    <a href="/trailing-space ">Trailing space</a>
+    <a href="  /both-spaces  ">Both spaces</a>
+
+    <a href="
+        /newline
+    ">
+        Newline whitespace
+    </a>
+
+    <!-- ========================================================= -->
+    <!-- 12. EMPTY / MISSING HREF -->
+    <!-- ========================================================= -->
+
+    <a href="">Empty href</a>
+    <a href="#">Empty fragment</a>
+
+    <a>No href attribute</a>
+
+    <a href=" ">Whitespace only</a>
+
+    <!-- ========================================================= -->
+    <!-- 13. HTML ELEMENTS OTHER THAN <a> -->
+    <!-- ========================================================= -->
+
+    <!-- Images -->
+    <img src="/images/logo.png" alt="Logo">
+
+    <img src="images/photo_alt.jpg" alt="Photo">
+
+    <img
+        src="https://cdn.example.com/image_ext.jpg"
+        alt="External image"
+    >
+
+    <!-- Image with srcset -->
+    <img
+        src="/images/default.jpg"
+        srcset="
+            /images/small.jpg 480w,
+            /images/medium.jpg 800w,
+            https://cdn.example.com/large.jpg 1200w
+        "
+        alt="Responsive image"
+    >
+    
+    <!-- Source -->
+    <picture>
+        <source srcset="/images/webp/image.webp">
+        <source srcset="https://cdn.example.com/image.avif">
+        <img src="/images/image_pic.jpg" alt="Picture">
+    </picture>
+
+    <!-- Video -->
+    <video src="/videos/movie.mp4"></video>
+
+    <!-- Audio -->
+    <audio src="/audio/song.mp3"></audio>
+
+    <!-- iframe -->
+    <iframe src="/embedded/page.html"></iframe>
+
+    <iframe src="https://www.youtube.com/embed/example"></iframe>
+
+    <!-- Object -->
+    <object data="/documents/file.pdf"></object>
+
+    <!-- Embed -->
+    <embed src="/media/plugin.swf">
+
+    <!-- Form -->
+    <form action="/search_action" method="GET">
+        <input name="q">
+        <button type="submit">Search</button>
+    </form>
+
+    <!-- ========================================================= -->
+    <!-- 14. <area> LINKS -->
+    <!-- ========================================================= -->
+
+    <map name="testmap">
+        <area
+            shape="rect"
+            coords="0,0,100,100"
+            href="/map/area1"
+            alt="Area 1"
+        >
+
+        <area
+            shape="circle"
+            coords="200,200,50"
+            href="https://example.com/map/area2"
+            alt="Area 2"
+        >
+    </map>
+
+    <!-- ========================================================= -->
+    <!-- 15. DOWNLOAD LINKS -->
+    <!-- ========================================================= -->
+
+    <a href="/downloads/file.pdf" download>
+        Download PDF
+    </a>
+
+    <a href="/downloads/file.zip" download="archive.zip">
+        Download ZIP
+    </a>
+
+    <!-- ========================================================= -->
+    <!-- 16. TARGET / REL ATTRIBUTES -->
+    <!-- ========================================================= -->
+
+    <a href="/internal" target="_self">Self</a>
+
+    <a href="https://external1.example.com"
+       target="_blank">
+        External blank
+    </a>
+
+    <a href="https://external2.example.com"
+       target="_blank"
+       rel="noopener noreferrer">
+        External noopener
+    </a>
+
+    <a href="/nofollow"
+       rel="nofollow">
+        Nofollow
+    </a>
+
+    <!-- ========================================================= -->
+    <!-- 17. DUPLICATES MADE UNIQUE -->
+    <!-- ========================================================= -->
+
+    <a href="/duplicate1">Duplicate 1</a>
+    <a href="/duplicate2">Duplicate 2</a>
+    <a href="/duplicate3">Duplicate 3</a>
+
+    <a href="https://example.com/same1">Same absolute 1</a>
+    <a href="https://example.com/same2">Same absolute 2</a>
+
+    <!-- ========================================================= -->
+    <!-- 18. CASE -->
+    <!-- ========================================================= -->
+
+    <a href="HTTPS://EXAMPLE.COM/UPPERCASE">
+        Uppercase scheme
+    </a>
+
+    <a href="HtTpS://Example.COM/MixedCase">
+        Mixed case
+    </a>
+
+    <!-- ========================================================= -->
+    <!-- 19. INTERNATIONAL / IDN -->
+    <!-- ========================================================= -->
+
+    <a href="https://例え.テスト/page">
+        International domain
+    </a>
+
+    <a href="https://xn--r8jz45g.xn--zckzah/page">
+        Punycode domain
+    </a>
+
+    <!-- ========================================================= -->
+    <!-- 20. IPV4 / IPV6 -->
+    <!-- ========================================================= -->
+
+    <a href="http://127.0.0.1:8000/test">
+        IPv4
+    </a>
+
+    <a href="http://192.168.1.1/admin">
+        Private IPv4
+    </a>
+
+    <a href="http://[::1]:8000/test">
+        IPv6
+    </a>
+
+    <a href="http://[2001:db8::1]/test">
+        IPv6 documentation address
+    </a>
+
+    <!-- ========================================================= -->
+    <!-- 21. HTTP METHODS / API-LIKE URLS -->
+    <!-- ========================================================= -->
+
+    <a href="/api/users_base">API</a>
+    <a href="/api/users/123">API resource</a>
+    <a href="/api/v1/users?page=2">API query</a>
+
+    <!-- ========================================================= -->
+    <!-- 22. URLS WITH HTML ENTITIES -->
+    <!-- ========================================================= -->
+
+    <a href="/search?q=hello&amp;page=2">
+        HTML encoded ampersand
+    </a>
+
+    <a href="/foo?a=1&amp;b=2&amp;c=3">
+        Multiple HTML entities
+    </a>
+
+    <!-- ========================================================= -->
+    <!-- 23. URL-LIKE DATA ATTRIBUTES -->
+    <!-- ========================================================= -->
+
+    <div data-url="/not-an-anchor">
+        Data URL
+    </div>
+
+    <div data-href="https://example.com/not-an-anchor">
+        Data href
+    </div>
+
+    <div data-link="/another">
+        Data link
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- 24. JAVASCRIPT-GENERATED LINKS -->
+    <!-- ========================================================= -->
+
+    <script>
+        const url = "/javascript/generated";
+        const external = "https://example.com/generated";
+
+        window.location = "/redirected";
+    </script>
+
+    <button onclick="location.href='/button-link'">
+        Click
+    </button>
+
+    <!-- ========================================================= -->
+    <!-- 25. MALFORMED / STRANGE HTML -->
+    <!-- ========================================================= -->
+
+    <a href="/unclosed">
+        Unclosed-ish
+
+    <a href="/next">
+        Next link
+
+    <a href="/quote-test">
+        Quote test
+    </a>
+
+    <a href='/single-quote'>
+        Single quote
+    </a>
+
+    <a href=/unquoted>
+        Unquoted href
+    </a>
+
+    <a
+        href="/multiline"
+        class="test"
+        id="multiline-link"
+    >
+        Multiline attributes
+    </a>
+
+    <!-- ========================================================= -->
+    <!-- 26. URLS WITH SPECIAL CHARACTERS -->
+    <!-- ========================================================= -->
+
+    <a href="/path/~user">Tilde</a>
+    <a href="/path/$value">Dollar</a>
+    <a href="/path/@user">At sign</a>
+    <a href="/path/:value">Colon</a>
+    <a href="/path/!important">Exclamation</a>
+    <a href="/path/*wildcard">Wildcard</a>
+
+    <!-- ========================================================= -->
+    <!-- 27. COMMON WEBSITE LINKS -->
+    <!-- ========================================================= -->
+
+    <nav>
+        <a href="/home_nav">Home</a>
+        <a href="/about_nav">About</a>
+        <a href="/contact">Contact</a>
+        <a href="/products">Products</a>
+        <a href="/services">Services</a>
+        <a href="/blog">Blog</a>
+        <a href="/login">Login</a>
+        <a href="/signup">Sign up</a>
+        <a href="/account">Account</a>
+        <a href="/settings">Settings</a>
+        <a href="/help">Help</a>
+        <a href="/faq">FAQ</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+        <a href="/sitemap.xml">Sitemap</a>
+        <a href="/robots.txt">Robots</a>
+    </nav>
+
+
+    <!-- ========================================================= -->
+    <!-- 28. SCRIPT TAGS -->
+    <!-- ========================================================= -->
+
+    <!-- External JavaScript -->
+    <script src="/static/app_main.js"></script>
+
+    <script src="js/main.js"></script>
+
+    <script src="../js/analytics.js"></script>
+
+    <script src="https://cdn.example.com/library1.js"></script>
+
+    <script src="//cdn.example.com/library2.js"></script>
+
+    <!-- Script with query string -->
+    <script src="/static/app.js?v=2"></script>
+
+    <!-- Script with fragment -->
+    <script src="/static/app.js#section"></script>
+
+    <!-- Module -->
+    <script type="module" src="/static/main.mjs"></script>
+
+    <script type="module" src="https://cdn.example.com/module.mjs"></script>
+
+    <!-- Async/defer -->
+    <script
+        src="/static/async.js"
+        async>
+    </script>
+
+    <script
+        src="/static/defer.js"
+        defer>
+    </script>
+
+    <!-- Script without src -->
+    <script>
+        console.log("Inline JavaScript");
+    </script>
+
+    <!-- URLs inside JavaScript strings -->
+    <script>
+        const url4 = "/api/users_js_var";
+        const page = "https://example.com/page_js_var";
+        const relative = "../another-page";
+    </script>
+
+    <!-- fetch() -->
+    <script>
+        fetch("/api/data");
+        fetch("https://api.example.com/data");
+    </script>
+
+    <!-- XMLHttpRequest -->
+    <script>
+        const xhr = new XMLHttpRequest();
+        xhr.open("GET", "/api/users_xhr");
+    </script>
+
+    <!-- axios-style request -->
+    <script>
+        axios.get("/api/products");
+        axios.get("https://api.example.com/products");
+    </script>
+
+    <!-- window.location -->
+    <script>
+        window.location = "/redirect";
+        window.location.href = "https://example.com/redirect";
+    </script>
+
+    <!-- location.assign -->
+    <script>
+        location.assign("/assigned-page");
+    </script>
+
+    <!-- location.replace -->
+    <script>
+        location.replace("https://example.com/replaced");
+    </script>
+
+    <!-- URL constructor -->
+    <script>
+        const url1 = new URL("/page_url_ctor", window.location.origin);
+        const url2 = new URL("https://example.com/page_url_ctor");
+    </script>
+
+    <!-- Dynamic link creation -->
+    <script>
+        const link = document.createElement("a");
+        link.href = "/dynamically-created";
+        document.body.appendChild(link);
+    </script>
+
+    <!-- JSON containing URLs -->
+    <script type="application/json">
+    {
+        "api": "/api/json_data",
+        "homepage": "https://example.com/json_home",
+        "image": "/images/example_json.jpg"
+    }
+    </script>
+
+    <!-- Common tracking scripts -->
+    <script src="https://www.google-analytics.com/analytics.js"></script>
+
+    <script src="https://www.googletagmanager.com/gtag/js?id=123456"></script>
+
+    <!-- Empty / unusual src -->
+    <script src=""></script>
+
+    <script></script>
+
+
+    <!-- ========================================================= -->
+    <!-- 29. ADDITIONAL HTML, SVG & MICRODATA TAGS WITH LINKS -->
+    <!-- ========================================================= -->
+
+    <!-- Form Override Inputs & Buttons -->
+    <button type="submit" formaction="/api/v1/submit-btn-action">Submit Override</button>
+    <input type="image" src="/images/input_submit_img.png" formaction="/api/v1/input-btn-action" alt="Submit">
+
+    <!-- Video Poster Image -->
+    <video src="/videos/media_sample.mp4" poster="/images/video_poster_thumb.jpg"></video>
+
+    # Subtitles & Captions Track
+    <video src="/videos/media_sample2.mp4">
+        <track src="/subtitles/captions_en.vtt" kind="subtitles" srclang="en">
+    </video>
+
+    <!-- Citations & Quotes -->
+    <blockquote cite="https://example.com/quotes/source-quote-1">Quote block</blockquote>
+    <q cite="https://example.com/quotes/source-quote-2">Inline quote</q>
+    <del cite="/changelogs/deleted-item-info">Deleted content</del>
+    <ins cite="https://example.com/changelogs/inserted-item-info">Inserted content</ins>
+
+    <!-- SVG Tags -->
+    <svg>
+        <image href="/images/svg_embedded_image.svg" width="100" height="100" />
+        <image xlink:href="/images/svg_legacy_image.png" width="100" height="100" />
+        <use href="/sprites/icons.svg#menu-icon" />
+        <use xlink:href="/sprites/legacy_icons.svg#user-icon" />
+        <filter id="svg-filter">
+            <feImage href="/textures/paper_texture.jpg" />
+            <feImage xlink:href="/textures/paper_texture_legacy.jpg" />
+        </filter>
+        <font-face-uri href="/fonts/svg_custom_font.woff" />
+    </svg>
+
+    <!-- Microdata / Metadata Attributes -->
+    <div itemscope itemtype="https://schema.org/Product https://schema.org/Offer" itemid="https://example.com/products/sku-9876">
+        <span itemprop="url" content="https://example.com/products/item-details">Product Page</span>
+    </div>
+
+    <!-- Meta Refresh & OpenGraph/Twitter Meta Tags -->
+    <meta http-equiv="refresh" content="5; url=https://example.com/redirect-target">
+    <meta property="og:image" content="https://cdn.example.com/og_meta_share.png">
+    <meta name="twitter:image" content="https://cdn.example.com/twitter_meta_card.jpg">
+
+</body>
+</html>

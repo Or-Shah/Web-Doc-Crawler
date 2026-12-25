@@ -1,0 +1,922 @@
+/* =========================================================
+   CSS URL() PARSER STRESS TEST (UNIQUE TARGETS)
+   ========================================================= */
+
+/* ---------- 1. Basic URLs ---------- */
+
+.a {
+  background-image: url(image1.png);
+}
+
+.b {
+  background-image: url("image2.png");
+}
+
+.c {
+  background-image: url('image3.png');
+}
+
+.d {
+  background-image: url(./images/image4.png);
+}
+
+.e {
+  background-image: url(../images/image5.png);
+}
+
+.f {
+  background-image: url(/images/image6.png);
+}
+
+.g {
+  background-image: url(/assets/icons/icon1.svg);
+}
+
+.h {
+  background-image: url(https://example.com/image7.png);
+}
+
+.i {
+  background-image: url(//cdn.example.com/image8.png);
+}
+
+.j {
+  background-image: url(http://example.com/a/b/c9.png);
+}
+
+
+/* ---------- 2. Query strings ---------- */
+
+.k {
+  background-image: url("image10.png?width=100&height=200");
+}
+
+.l {
+  background-image: url(image11.png?v=123);
+}
+
+.m {
+  background-image: url("image12.png?foo=bar&x=1&y=hello");
+}
+
+.n {
+  background-image: url("/images/photo13.jpg?size=large#preview");
+}
+
+
+/* ---------- 3. Fragments ---------- */
+
+.o {
+  filter: url(filters14.svg#blur);
+}
+
+.p {
+  filter: url("filters15.svg#drop-shadow");
+}
+
+.q {
+  clip-path: url(shapes16.svg#circle);
+}
+
+.r {
+  mask: url(masks17.svg#mask1);
+}
+
+.s {
+  offset-path: url(paths18.svg#motionPath);
+}
+
+
+/* ---------- 4. Spaces ---------- */
+
+.t {
+  background-image: url( image19.png );
+}
+
+.u {
+  background-image: url(   image20.png   );
+}
+
+.v {
+  background-image: url(
+    image21.png
+  );
+}
+
+.w {
+  background-image: url(
+    "image22.png"
+  );
+}
+
+
+/* ---------- 5. Spaces inside quoted URL ---------- */
+
+.x {
+  background-image: url("my image23.png");
+}
+
+.y {
+  background-image: url('my image24.png');
+}
+
+.z {
+  background-image: url("images/my photo25.png");
+}
+
+
+/* ---------- 6. URL characters ---------- */
+
+.url-chars-1 {
+  background: url("image%20file26.png");
+}
+
+.url-chars-2 {
+  background: url("foo%2Fbar%3Fbaz27");
+}
+
+.url-chars-3 {
+  background: url("a+b=c&d=e28");
+}
+
+.url-chars-4 {
+  background: url("file_(test29).png");
+}
+
+.url-chars-5 {
+  background: url("file[30].png");
+}
+
+.url-chars-6 {
+  background: url("file{test31}.png");
+}
+
+.url-chars-7 {
+  background: url("file#section32.png");
+}
+
+.url-chars-8 {
+  background: url("file?query=value33");
+}
+
+
+/* ---------- 7. Escaped characters ---------- */
+
+.escape-1 {
+  background: url(foo\ bar34.png);
+}
+
+.escape-2 {
+  background: url(foo\(bar35\).png);
+}
+
+.escape-3 {
+  background: url(foo\[bar36\].png);
+}
+
+.escape-4 {
+  background: url(foo\#bar37.png);
+}
+
+.escape-5 {
+  background: url(foo\?bar38.png);
+}
+
+.escape-6 {
+  background: url(foo\@bar39.png);
+}
+
+.escape-7 {
+  background: url(foo\\bar40.png);
+}
+
+.escape-8 {
+  background: url("foo\\bar41.png");
+}
+
+
+/* ---------- 8. CSS hexadecimal escapes ---------- */
+
+.hex-1 {
+  background: url(foo\20 bar42.png);
+}
+
+.hex-2 {
+  background: url(foo\2F bar43.png);
+}
+
+.hex-3 {
+  background: url(\69 mage44.png);
+}
+
+.hex-4 {
+  background: url(\69\6D\61\67\65 45.png);
+}
+
+.hex-5 {
+  background: url(\000069mage46.png);
+}
+
+
+/* ---------- 9. Unicode ---------- */
+
+.unicode-1 {
+  background: url("café47.png");
+}
+
+.unicode-2 {
+  background: url("图片48.png");
+}
+
+.unicode-3 {
+  background: url("иконка49.svg");
+}
+
+.unicode-4 {
+  background: url("😀50.png");
+}
+
+.unicode-5 {
+  background: url("folder/日本語/画像51.png");
+}
+
+
+/* ---------- 10. Data URLs: text ---------- */
+
+.data-text-1 {
+  background-image: url("data:text/plain,hello52");
+}
+
+.data-text-2 {
+  background-image: url("data:text/plain,hello%20world53");
+}
+
+.data-text-3 {
+  background-image: url("data:text/plain;charset=utf-8,hello54");
+}
+
+.data-text-4 {
+  background-image: url(data:text/plain,hello55);
+}
+
+
+/* ---------- 11. Data URLs: Base64 ---------- */
+
+.data-base64-1 {
+  background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAAB56");
+}
+
+.data-base64-2 {
+  background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAAB57');
+}
+
+.data-base64-3 {
+  background-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAAB58);
+}
+
+.data-base64-4 {
+  background-image: url("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQ59");
+}
+
+.data-base64-5 {
+  background-image: url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP60");
+}
+
+.data-base64-6 {
+  background-image: url("data:image/webp;base64,UklGRiIAAABXRUJQ61");
+}
+
+
+/* ---------- 12. Data URLs: SVG ---------- */
+
+.svg-data-1 {
+  background-image: url("data:image/svg+xml,<svg>62</svg>");
+}
+
+.svg-data-2 {
+  background-image: url("data:image/svg+xml,%3Csvg%3E63%3C/svg%3E");
+}
+
+.svg-data-3 {
+  background-image: url("data:image/svg+xml;utf8,<svg>64</svg>");
+}
+
+.svg-data-4 {
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg%3E65");
+}
+
+.svg-data-5 {
+  background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPg==66");
+}
+
+
+/* ---------- 13. SVG containing # ---------- */
+
+.svg-fragment-1 {
+  background-image: url("data:image/svg+xml,<svg><rect fill='%23ff0000'/></svg>#67");
+}
+
+.svg-fragment-2 {
+  background-image: url("icon68.svg#icon-red");
+}
+
+
+/* ---------- 14. Fonts ---------- */
+
+@font-face {
+  font-family: "TestFont";
+  src: url("font69.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "TestFont2";
+  src: url(font70.woff) format("woff");
+}
+
+@font-face {
+  font-family: "TestFont3";
+  src:
+    url("font71.woff2") format("woff2"),
+    url("font72.woff") format("woff");
+}
+
+@font-face {
+  font-family: "DataFont";
+  src: url("data:font/woff2;base64,d09GMgABAAAA73");
+}
+
+
+/* ---------- 15. @import ---------- */
+
+@import url("theme74.css");
+
+@import url(theme75.css);
+
+@import url("./css/theme76.css");
+
+@import url("https://example.com/theme77.css");
+
+@import url(//cdn.example.com/theme78.css);
+
+@import url("theme79.css") screen and (min-width: 800px);
+
+
+/* ---------- 16. Cursor URLs ---------- */
+
+.cursor-1 {
+  cursor: url(cursor80.png), auto;
+}
+
+.cursor-2 {
+  cursor: url("cursor81.png"), pointer;
+}
+
+.cursor-3 {
+  cursor: url("cursor82.png") 10 10, auto;
+}
+
+.cursor-4 {
+  cursor: url(cursor83.cur) 4 4, pointer;
+}
+
+
+/* ---------- 17. List-style image ---------- */
+
+.list-1 {
+  list-style-image: url(bullet84.png);
+}
+
+.list-2 {
+  list-style-image: url("bullet85.svg");
+}
+
+
+/* ---------- 18. Border image ---------- */
+
+.border-1 {
+  border-image: url(border86.png) 30;
+}
+
+.border-2 {
+  border-image-source: url("border87.svg");
+}
+
+.border-3 {
+  border-image: url("data:image/svg+xml,%3Csvg%3E88%3C/svg%3E") 10 round;
+}
+
+
+/* ---------- 19. Masks ---------- */
+
+.mask-1 {
+  mask-image: url(mask89.svg);
+}
+
+.mask-2 {
+  mask-image: url("mask90.svg#shape");
+}
+
+.mask-3 {
+  -webkit-mask-image: url("mask91.png");
+}
+
+.mask-4 {
+  mask: url("data:image/svg+xml,%3Csvg%3E92");
+}
+
+
+/* ---------- 20. Generated content ---------- */
+
+.content-1::before {
+  content: url(icon93.png);
+}
+
+.content-2::before {
+  content: url("icon94.svg");
+}
+
+.content-3::after {
+  content: url("data:image/svg+xml,%3Csvg%3E95");
+}
+
+
+/* ---------- 21. Multiple URLs ---------- */
+
+.multiple-1 {
+  background-image:
+    url("one96.png"),
+    url("two97.png"),
+    url("three98.png");
+}
+
+.multiple-2 {
+  background:
+    url(a99.png) center,
+    url(b100.png) top left,
+    url(c101.png) bottom right;
+}
+
+.multiple-3 {
+  background-image: url(a102.png), url(b103.png), url(c104.png), url(d105.png);
+}
+
+
+/* ---------- 22. URLs next to comments ---------- */
+
+.comments-1 {
+  background: url(a106.png) /* comment */ url(b107.png);
+}
+
+.comments-2 {
+  background: url(
+    /* comment */
+    image108.png
+  );
+}
+
+.comments-3 {
+  background: url(/*comment*/image109.png);
+}
+
+.comments-4 {
+  background: url("image110.png" /* comment */);
+}
+
+
+/* ---------- 23. URLs next to CSS functions ---------- */
+
+.functions-1 {
+  background:
+    linear-gradient(red, blue),
+    url(image111.png);
+}
+
+.functions-2 {
+  background-image:
+    image-set(
+      url("small112.png") 1x,
+      url("large113.png") 2x
+    );
+}
+
+
+/* ---------- 24. image-set ---------- */
+
+.image-set-1 {
+  background-image: image-set(
+    url("image114.png") 1x,
+    url("image@2x115.png") 2x
+  );
+}
+
+.image-set-2 {
+  background-image: image-set(
+    url(image116.webp) type("image/webp"),
+    url(image117.png) type("image/png")
+  );
+}
+
+.image-set-3 {
+  background-image: -webkit-image-set(
+    url("one118.png") 1x,
+    url("two119.png") 2x
+  );
+}
+
+
+/* ---------- 25. Quotes containing escaped quotes ---------- */
+
+.quote-1 {
+  background: url("foo\"bar120.png");
+}
+
+.quote-2 {
+  background: url('foo\'bar121.png');
+}
+
+.quote-3 {
+  background: url("foo\\\"bar122.png");
+}
+
+.quote-4 {
+  background: url('foo\\\'bar123.png');
+}
+
+
+/* ---------- 26. Parentheses inside quoted URLs ---------- */
+
+.paren-1 {
+  background: url("foo(bar124).png");
+}
+
+.paren-2 {
+  background: url("foo((bar125)).png");
+}
+
+.paren-3 {
+  background: url('foo(bar(baz126)).png');
+}
+
+
+/* ---------- 27. Parentheses escaped in unquoted URLs ---------- */
+
+.paren-4 {
+  background: url(foo\(bar127\).png);
+}
+
+.paren-5 {
+  background: url(foo\(\(bar128\)\).png);
+}
+
+
+/* ---------- 28. Newlines / escaped newlines ---------- */
+
+.newline-1 {
+  background: url("foo129
+bar.png");
+}
+
+.newline-2 {
+  background: url(foo130\
+bar.png);
+}
+
+.newline-3 {
+  background: url(
+    "foo131
+    bar.png"
+  );
+}
+
+
+/* ---------- 29. Empty URLs ---------- */
+
+.empty-1 {
+  background: url();
+}
+
+.empty-2 {
+  background: url("");
+
+}
+
+.empty-3 {
+  background: url('');
+
+}
+
+
+/* ---------- 30. Whitespace-only URLs ---------- */
+
+.whitespace-1 {
+  background: url(   );
+}
+
+.whitespace-2 {
+  background: url("   ");
+}
+
+.whitespace-3 {
+  background: url('   ');
+}
+
+
+/* ---------- 31. Protocol-relative URLs ---------- */
+
+.protocol-relative-1 {
+  background: url(//example.com/image132.png);
+}
+
+.protocol-relative-2 {
+  background: url("//example.com/image133.png");
+}
+
+.protocol-relative-3 {
+  background: url(//cdn.example.com/assets/a134.png?v=1#x);
+}
+
+
+/* ---------- 32. Windows-looking paths ---------- */
+
+.windows-1 {
+  background: url("C:\\images\\foo135.png");
+}
+
+.windows-2 {
+  background: url("C:/images/foo136.png");
+}
+
+.windows-3 {
+  background: url(C:/images/foo137.png);
+}
+
+
+/* ---------- 33. Blob and other schemes ---------- */
+
+.scheme-1 {
+  background: url(blob:https://example.com/12345678-138);
+}
+
+.scheme-2 {
+  background: url("blob:https://example.com/12345678-139");
+}
+
+.scheme-3 {
+  background: url(file:///images/test140.png);
+}
+
+.scheme-4 {
+  background: url("file:///C:/images/test141.png");
+}
+
+.scheme-5 {
+  background: url(about:blank#142);
+}
+
+
+/* ---------- 34. Credentials-looking URLs ---------- */
+
+.credentials-1 {
+  background: url("https://user:password@example.com/image143.png");
+}
+
+.credentials-2 {
+  background: url(https://user@example.com/image144.png);
+}
+
+
+/* ---------- 35. Ports ---------- */
+
+.port-1 {
+  background: url("https://example.com:8080/image145.png");
+}
+
+.port-2 {
+  background: url(http://localhost:3000/image146.png);
+}
+
+
+/* ---------- 36. Very complicated URL ---------- */
+
+.hard-1 {
+  background-image: url(
+    "https://user:pass@example.com:8443/a/b%20c/image147.png?foo=bar&x=%28test%29#section"
+  );
+}
+
+
+/* ---------- 37. Data URL with lots of delimiters ---------- */
+
+.hard-2 {
+  background-image: url(
+    "data:text/plain;charset=utf-8,hello%2C%20world148%21%20%28test%29%20%23hash%3Fquery%3Da%26b%3Dc"
+  );
+}
+
+
+/* ---------- 38. SVG data with CSS-like content ---------- */
+
+.hard-3 {
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cstyle%3E.foo%7Bfill%3Ared%7D%3C%2Fstyle%3E%3Crect%20class%3D%22foo%22%20width%3D%22100%22%20height%3D%22100%22%2F%3E%3C%2Fsvg%3E149");
+}
+
+
+/* ---------- 40. URL-like strings that are NOT url() ---------- */
+
+.not-url-1 {
+  content: "url(fake153.png)";
+}
+
+.not-url-2 {
+  content: 'url("fake154.png")';
+}
+
+.not-url-3 {
+  --custom: "url(fake155.png)";
+}
+
+
+/* ---------- 41. url inside comments -- SHOULD NOT COUNT ---------- */
+
+/*
+.foo {
+  background: url("this-should-not-be-found156.png");
+}
+*/
+
+.comment-test {
+  /* background: url("also-not-a-url157.png"); */
+  background: url("real158.png");
+}
+
+
+/* ---------- 42. Case sensitivity ---------- */
+
+.case-1 {
+  background: URL(image159.png);
+}
+
+.case-2 {
+  background: Url(image160.png);
+}
+
+.case-3 {
+  background: uRl(image161.png);
+}
+
+
+/* ---------- 43. CSS variables containing URLs ---------- */
+
+.variables-1 {
+  --image: url("image162.png");
+  background-image: var(--image);
+}
+
+.variables-2 {
+  --icon: url(icon163.svg);
+}
+
+.variables-3 {
+  background:
+    var(--background, url("fallback164.png"));
+}
+
+
+/* ---------- 44. URL inside calc-like / other function context ---------- */
+
+.complex-1 {
+  background-image: var(--x, url("fallback165.png"));
+}
+
+.complex-2 {
+  background-image: image-set(
+    url("a166.png") 1x,
+    url("b167.png") 2x
+  );
+}
+
+
+/* ---------- 45. Data URL containing parentheses ---------- */
+
+.data-paren-1 {
+  background: url("data:text/plain,(hello168)");
+}
+
+.data-paren-2 {
+  background: url("data:text/plain,hello(world169)");
+}
+
+.data-paren-3 {
+  background: url(data:text/plain,hello\(world170\));
+}
+
+
+/* ---------- 46. Data URL containing quotes ---------- */
+
+.data-quote-1 {
+  background: url("data:text/plain,He%20said%20%22hello171%22");
+}
+
+.data-quote-2 {
+  background: url('data:text/plain,He%20said%20%22hello172%22');
+}
+
+
+/* ---------- 47. Fragment + query ---------- */
+
+.query-fragment-1 {
+  background: url("image173.png?foo=bar#section");
+}
+
+.query-fragment-2 {
+  background: url("image174.png#section?foo=bar");
+}
+
+
+/* ---------- 48. Hash-heavy URLs ---------- */
+
+.hash-1 {
+  background: url("#icon175");
+}
+
+.hash-2 {
+  background: url("##double176");
+}
+
+.hash-3 {
+  background: url("foo177#bar#baz");
+}
+
+
+/* ---------- 49. At-rules with URLs ---------- */
+
+@import url("reset178.css");
+@import "reset179.css";
+
+@import url("https://cdn.example.com/framework180.css");
+
+@font-face {
+  font-family: "A";
+  src: url("a181.woff2");
+}
+
+
+/* ---------- 50. A final monster ---------- */
+
+.monster {
+  background:
+    url(
+      "https://user:pass@example.com:8443/assets/foo%20bar_(test182).png?width=100&height=200#preview"
+    )
+    center / cover no-repeat,
+    url(
+      "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cstyle%3E.a%7Bfill%3A%23ff0000%7D%3C%2Fstyle%3E%3Crect%20class%3D%22a%22%20width%3D%22100%22%20height%3D%22100%22%2F%3E%3C%2Fsvg%3E183"
+    )
+    center / 50% 50% no-repeat;
+}
+
+
+/* =========================================================
+   INTENTIONALLY TRICKY / INVALID CASES
+   ========================================================= */
+
+/* Missing closing parenthesis */
+.invalid-1 {
+  background: url("image184.png";
+}
+
+/* Missing opening parenthesis */
+.invalid-2 {
+  background: url"image185.png");
+}
+
+/* Unterminated string */
+.invalid-3 {
+  background: url("image186.png);
+}
+
+/* Unmatched quote */
+.invalid-4 {
+  background: url('image187.png);
+}
+
+/* Newline in unquoted URL */
+.invalid-5 {
+  background: url(foo188
+  bar.png);
+}
+
+/* Invalid raw spaces in an unquoted URL */
+.invalid-6 {
+  background: url(foo bar189.png);
+}
+
+/* Random garbage */
+.invalid-7 {
+  background: url(foo190.png)) blah;
+}
+
+/* Nested unquoted parentheses */
+.invalid-8 {
+  background: url(foo(bar191).png);
+}

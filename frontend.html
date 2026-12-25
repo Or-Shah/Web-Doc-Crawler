@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10130f">
+  <meta name="description" content="A recursive documentation crawler that saves websites for offline reading. Create crawl jobs, follow live progress, and download your archive.">
+  <title>Offline Crawler — Documentation, made portable</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #10130f;
+      --bg-soft: #151a14;
+      --panel: rgba(26, 32, 24, .82);
+      --panel-solid: #1a2018;
+      --line: rgba(222, 235, 211, .12);
+      --line-strong: rgba(222, 235, 211, .2);
+      --text: #f0f3e9;
+      --muted: #a2ad9a;
+      --subtle: #71806a;
+      --lime: #c4f36b;
+      --lime-dark: #8eae47;
+      --blue: #9ed8ff;
+      --amber: #f5c879;
+      --mono: "DM Mono", "SFMono-Regular", Consolas, monospace;
+      --sans: "Space Grotesk", Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --radius: 18px;
+      --max: 1160px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      background:
+        radial-gradient(ellipse at 82% 4%, rgba(153, 205, 83, .10), transparent 31rem),
+        radial-gradient(ellipse at 4% 34%, rgba(96, 155, 111, .08), transparent 28rem),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.6;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+    code, pre, .mono { font-family: var(--mono); }
+    code { color: var(--lime); }
+    .shell { width: min(var(--max), calc(100% - 48px)); margin-inline: auto; }
+
+    .topbar {
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { display: inline-flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 35px; height: 35px; display: grid; place-items: center;
+      border: 1px solid rgba(196, 243, 107, .42); border-radius: 10px;
+      background: rgba(196, 243, 107, .08); color: var(--lime);
+    }
+    .brand-name {
+      font-size: 15px; font-weight: 700; letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+    .brand-name span { color: var(--lime); }
+    .nav { display: flex; align-items: center; gap: 28px; color: var(--muted); font-size: 13px; }
+    .nav a { transition: color .2s ease; }
+    .nav a:hover { color: var(--text); }
+    .nav .docs-link {
+      color: var(--bg); background: var(--lime); padding: 9px 15px;
+      border-radius: 9px; font-weight: 700;
+    }
+    .nav .docs-link:hover { color: var(--bg); background: #d3ff80; }
+
+    .hero { padding: 92px 0 82px; position: relative; }
+    .hero-grid {
+      display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(300px, .9fr);
+      gap: 64px; align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 9px; margin-bottom: 22px;
+      color: var(--lime); font: 11px var(--mono); letter-spacing: .12em; text-transform: uppercase;
+    }
+    .eyebrow::before { content: ""; width: 22px; height: 1px; background: var(--lime); }
+    h1 {
+      max-width: 690px; margin: 0; font-size: clamp(46px, 6.3vw, 76px);
+      line-height: .99; letter-spacing: -.065em; font-weight: 600;
+    }
+    h1 em { color: var(--lime); font-style: normal; }
+    .hero-copy { max-width: 590px; margin: 25px 0 0; color: var(--muted); font-size: 17px; line-height: 1.75; }
+    .hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 31px; }
+    .button {
+      min-height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      border-radius: 10px; padding: 0 17px; font-size: 13px; font-weight: 700;
+      transition: transform .2s ease, background .2s ease, border-color .2s ease;
+    }
+    .button:hover { transform: translateY(-2px); }
+    .button-primary { background: var(--lime); color: #17200e; }
+    .button-primary:hover { background: #d5ff8e; }
+    .button-secondary { border: 1px solid var(--line-strong); color: var(--text); background: rgba(255,255,255,.02); }
+    .button-secondary:hover { border-color: rgba(196,243,107,.55); }
+    .hero-note { margin-top: 18px; color: var(--subtle); font: 11px var(--mono); }
+
+    .terminal {
+      position: relative; overflow: hidden; border: 1px solid var(--line-strong);
+      border-radius: 17px; background: rgba(20, 25, 19, .94);
+      box-shadow: 0 24px 80px rgba(0,0,0,.28);
+    }
+    .terminal::before {
+      content: ""; pointer-events: none; position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(196,243,107,.05), transparent 48%);
+    }
+    .terminal-bar { height: 46px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; border-bottom: 1px solid var(--line); color: var(--muted); font: 10px var(--mono); }
+    .window-dots { display: flex; gap: 6px; }
+    .window-dots i { width: 7px; height: 7px; border-radius: 50%; background: #59634f; }
+    .window-dots i:first-child { background: #d97868; }
+    .window-dots i:nth-child(2) { background: #d9b66a; }
+    .window-dots i:nth-child(3) { background: #8bbd63; }
+    .terminal-body { padding: 22px 22px 24px; position: relative; }
+    .terminal-label { color: var(--subtle); font: 10px var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+    .terminal-command { margin: 11px 0 22px; color: var(--text); font: 12px/1.9 var(--mono); overflow-wrap: anywhere; }
+    .terminal-command b { color: var(--lime); font-weight: 400; }
+    .terminal-command span { color: var(--blue); }
+    .terminal-rule { height: 1px; background: var(--line); margin: 18px 0; }
+    .event { display: flex; align-items: flex-start; gap: 11px; margin: 12px 0; font: 11px/1.55 var(--mono); }
+    .event-dot { flex: 0 0 7px; height: 7px; border-radius: 50%; margin-top: 5px; background: var(--lime); box-shadow: 0 0 12px rgba(196,243,107,.45); }
+    .event-dot.blue { background: var(--blue); box-shadow: 0 0 12px rgba(158,216,255,.35); }
+    .event-dot.amber { background: var(--amber); box-shadow: 0 0 12px rgba(245,200,121,.3); }
+    .event small { display: block; margin-top: 2px; color: var(--subtle); font-size: 10px; }
+    .progress-row { display: flex; justify-content: space-between; margin: 22px 0 9px; color: var(--muted); font: 10px var(--mono); }
+    .progress-track { height: 5px; overflow: hidden; background: #30392b; border-radius: 99px; }
+    .progress-fill { width: 72%; height: 100%; background: var(--lime); border-radius: inherit; }
+
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); border-block: 1px solid var(--line); }
+    .stat { padding: 22px 24px 22px 0; }
+    .stat + .stat { border-left: 1px solid var(--line); padding-left: 25px; }
+    .stat strong { display: block; font-size: 15px; font-weight: 600; }
+    .stat span { color: var(--muted); font-size: 12px; }
+
+    section { scroll-margin-top: 28px; }
+    .section { padding: 91px 0; }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 26px; margin-bottom: 32px; }
+    .section-kicker { margin-bottom: 10px; color: var(--lime); font: 10px var(--mono); letter-spacing: .13em; text-transform: uppercase; }
+    h2 { margin: 0; font-size: clamp(30px, 4vw, 43px); line-height: 1.1; letter-spacing: -.045em; font-weight: 600; }
+    .section-intro { max-width: 420px; margin: 0; color: var(--muted); font-size: 14px; }
+
+    .endpoint-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .endpoint-card {
+      min-width: 0; padding: 23px; border: 1px solid var(--line); border-radius: var(--radius);
+      background: linear-gradient(145deg, rgba(29,36,26,.92), rgba(21,26,20,.85));
+      transition: border-color .2s ease, transform .2s ease;
+    }
+    .endpoint-card:hover { transform: translateY(-3px); border-color: rgba(196,243,107,.35); }
+    .endpoint-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 18px; }
+    .method { display: inline-flex; padding: 5px 8px; border-radius: 6px; font: 10px var(--mono); letter-spacing: .04em; }
+    .method.post { color: var(--lime); background: rgba(196,243,107,.1); }
+    .method.get { color: var(--blue); background: rgba(158,216,255,.1); }
+    .endpoint-index { color: var(--subtle); font: 10px var(--mono); }
+    .endpoint-card h3 { margin: 0 0 9px; font-size: 18px; font-weight: 600; letter-spacing: -.025em; }
+    .endpoint-card p { min-height: 68px; margin: 0 0 20px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+    .path-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 11px; border: 1px solid var(--line); border-radius: 9px; background: rgba(0,0,0,.18); }
+    .path-row code { min-width: 0; color: var(--text); font-size: 11px; overflow-wrap: anywhere; }
+    .copy-btn { flex: 0 0 auto; padding: 4px 6px; border: 0; background: transparent; color: var(--subtle); cursor: pointer; font: 10px var(--mono); }
+    .copy-btn:hover { color: var(--lime); }
+    .endpoint-foot { margin-top: 13px; color: var(--subtle); font: 10px var(--mono); }
+
+    .guide-grid { display: grid; grid-template-columns: .75fr 1.25fr; gap: 52px; align-items: start; }
+    .steps { display: grid; gap: 0; margin-top: 27px; }
+    .step { display: grid; grid-template-columns: 34px 1fr; gap: 13px; padding: 16px 0; border-top: 1px solid var(--line); }
+    .step-num { color: var(--lime); font: 11px var(--mono); padding-top: 3px; }
+    .step h3 { margin: 0 0 4px; font-size: 14px; font-weight: 600; }
+    .step p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.65; }
+    .code-panel { overflow: hidden; border: 1px solid var(--line-strong); border-radius: 15px; background: #131811; }
+    .code-head { display: flex; justify-content: space-between; align-items: center; padding: 13px 16px; border-bottom: 1px solid var(--line); color: var(--muted); font: 10px var(--mono); }
+    .code-head span:first-child { color: var(--text); }
+    pre { margin: 0; padding: 20px; overflow-x: auto; color: #d9e2d2; font-size: 11px; line-height: 1.85; tab-size: 2; }
+    pre code { color: inherit; }
+    .code-comment { color: #71806a; }
+    .code-key { color: #9ed8ff; }
+    .code-string { color: #c4f36b; }
+    .code-fn { color: #f5c879; }
+    .inline-note { margin-top: 13px; padding: 13px 15px; border-left: 2px solid var(--amber); background: rgba(245,200,121,.06); color: var(--muted); font-size: 12px; line-height: 1.7; }
+    .inline-note strong { color: var(--text); }
+
+    .workflow { padding: 27px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+    .workflow-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+    .flow-item { position: relative; min-height: 112px; padding: 15px 13px; border: 1px solid var(--line); border-radius: 12px; background: rgba(0,0,0,.13); }
+    .flow-item:not(:last-child)::after { content: "→"; position: absolute; top: 39px; right: -12px; z-index: 2; color: var(--lime); font: 14px var(--mono); }
+    .flow-item span { display: block; margin-bottom: 13px; color: var(--subtle); font: 10px var(--mono); }
+    .flow-item strong { display: block; font-size: 13px; font-weight: 600; line-height: 1.35; }
+    .workflow-caption { margin: 18px 0 0; color: var(--muted); font-size: 12px; }
+
+    .details-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 20px; }
+    .detail-card { padding: 21px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255,255,255,.018); }
+    .detail-card h3 { margin: 0 0 8px; font-size: 15px; }
+    .detail-card p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.75; }
+
+    .footer { padding: 28px 0 36px; border-top: 1px solid var(--line); }
+    .footer-inner { display: flex; justify-content: space-between; align-items: center; gap: 18px; color: var(--subtle); font-size: 11px; }
+    .footer a { color: var(--muted); }
+    .footer a:hover { color: var(--lime); }
+    .footer-links { display: flex; gap: 20px; }
+
+    @media (max-width: 900px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 42px; }
+      .terminal { max-width: 620px; }
+      .endpoint-grid { grid-template-columns: 1fr; }
+      .endpoint-card p { min-height: 0; }
+      .guide-grid { grid-template-columns: 1fr; gap: 28px; }
+      .workflow-grid { grid-template-columns: repeat(3, 1fr); }
+      .flow-item:nth-child(3)::after { display: none; }
+    }
+    @media (max-width: 600px) {
+      .shell { width: min(var(--max), calc(100% - 32px)); }
+      .topbar { height: 66px; }
+      .nav { gap: 13px; font-size: 11px; }
+      .nav a:not(.docs-link) { display: none; }
+      .nav .docs-link { padding: 8px 11px; }
+      .hero { padding: 65px 0 55px; }
+      .hero-copy { font-size: 15px; }
+      .stats { grid-template-columns: 1fr; }
+      .stat, .stat + .stat { padding: 14px 0; border-left: 0; }
+      .stat + .stat { border-top: 1px solid var(--line); }
+      .section { padding: 65px 0; }
+      .section-heading { display: block; }
+      .section-intro { margin-top: 14px; }
+      .workflow { padding: 16px; }
+      .workflow-grid { grid-template-columns: 1fr 1fr; }
+      .flow-item { min-height: 95px; }
+      .flow-item::after { display: none; }
+      .details-grid { grid-template-columns: 1fr; }
+      .footer-inner { align-items: flex-start; flex-direction: column; }
+      .footer-links { flex-wrap: wrap; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="shell topbar">
+    <a class="brand" href="#top" aria-label="Offline Crawler home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M5 5.5h8.5L19 11v7.5H5V5.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M13.5 5.5V11H19M8 14h8M8 16.8h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <span class="brand-name">Offline<span>Crawler</span></span>
+    </a>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="#endpoints">Endpoints</a>
+      <a href="#workflow">How it works</a>
+      <a href="#usage">Usage</a>
+      <a class="docs-link" href="./docs">API docs <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="shell hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">A small tool for taking docs offline</div>
+          <h1>Documentation,<br><em>made portable.</em></h1>
+          <p class="hero-copy">A recursive documentation crawler that fetches web pages and their resources, then prepares the saved content for offline reading. Start a crawl from the terminal or through the API, follow its progress, and download the result.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="./docs">Explore the API <span aria-hidden="true">↗</span></a>
+            <a class="button button-secondary" href="#endpoints">View endpoints <span aria-hidden="true">↓</span></a>
+          </div>
+          <p class="hero-note">CLI for terminal workflows · API for frontend integrations</p>
+        </div>
+
+        <div class="terminal" aria-label="Illustration of crawler terminal progress">
+          <div class="terminal-bar">
+            <div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+            <span>crawl-session.log</span>
+            <span>LIVE PREVIEW</span>
+          </div>
+          <div class="terminal-body">
+            <div class="terminal-label">Example terminal output</div>
+            <div class="terminal-command"><b>$</b> python crawler/core/cli.py <span>--url</span> https://example.com/docs/</div>
+            <div class="event"><i class="event-dot"></i><div>Job started<small>Starting URL accepted</small></div></div>
+            <div class="event"><i class="event-dot blue"></i><div>Fetched /docs/index.html<small>HTML document saved</small></div></div>
+            <div class="event"><i class="event-dot blue"></i><div>Discovered 14 URL references<small>Extracted from HTML and CSS</small></div></div>
+            <div class="event"><i class="event-dot amber"></i><div>Resource could not be fetched<small>Reference preserved in the document</small></div></div>
+            <div class="progress-row"><span>CRAWL PROGRESS</span><span>Illustrative</span></div>
+            <div class="progress-track"><div class="progress-fill"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats" aria-label="Project capabilities">
+        <div class="stat"><strong>Recursive discovery</strong><span>Follow supported links through documentation</span></div>
+        <div class="stat"><strong>Offline-ready paths</strong><span>Rewrite fetched resource links to local paths</span></div>
+        <div class="stat"><strong>Two ways to run</strong><span>Readable CLI output or frontend-ready API events</span></div>
+      </div>
+    </section>
+
+    <section class="shell section" id="endpoints">
+      <div class="section-heading">
+        <div>
+          <div class="section-kicker">01 / API reference</div>
+          <h2>Three endpoints.<br>One crawl workflow.</h2>
+        </div>
+        <p class="section-intro">Create a job, listen for its events, and retrieve the finished archive. Replace <code>{job_id}</code> with the ID returned when your crawl job is created.</p>
+      </div>
+
+      <div class="endpoint-grid">
+        <article class="endpoint-card">
+          <div class="endpoint-top"><span class="method post">POST</span><span class="endpoint-index">ENDPOINT 01</span></div>
+          <h3>Create a crawl job</h3>
+          <p>Submits the crawl request and creates and starts a job. Provide the starting URL and any host or URL restrictions supported by your request model.</p>
+          <div class="path-row"><code>/crawl</code><button class="copy-btn" type="button" data-copy="/crawl" aria-label="Copy /crawl endpoint">COPY</button></div>
+          <div class="endpoint-foot">Returns a job ID for the next steps</div>
+        </article>
+
+        <article class="endpoint-card">
+          <div class="endpoint-top"><span class="method get">GET · SSE</span><span class="endpoint-index">ENDPOINT 02</span></div>
+          <h3>Stream crawl events</h3>
+          <p>Opens a live Server-Sent Events stream for a job. A frontend can use these events to display fetched URLs, progress, failures, and job status.</p>
+          <div class="path-row"><code>/crawl/{job_id}/events</code><button class="copy-btn" type="button" data-copy="/crawl/{job_id}/events" aria-label="Copy events endpoint">COPY</button></div>
+          <div class="endpoint-foot">Use an SSE client or browser EventSource</div>
+        </article>
+
+        <article class="endpoint-card">
+          <div class="endpoint-top"><span class="method get">GET</span><span class="endpoint-index">ENDPOINT 03</span></div>
+          <h3>Download the archive</h3>
+          <p>Returns the fetched folder as a ZIP archive so the user can save the crawled documentation and read it locally.</p>
+          <div class="path-row"><code>/crawl/{job_id}/zip</code><button class="copy-btn" type="button" data-copy="/crawl/{job_id}/zip" aria-label="Copy ZIP endpoint">COPY</button></div>
+          <div class="endpoint-foot">Call after the crawl has completed</div>
+        </article>
+      </div>
+    </section>
+
+    <section class="shell section" id="usage">
+      <div class="section-heading">
+        <div>
+          <div class="section-kicker">02 / Quick start</div>
+          <h2>From request<br>to downloaded docs.</h2>
+        </div>
+        <p class="section-intro">The API separates job creation from progress updates and file delivery. This makes it straightforward to connect a web or desktop frontend.</p>
+      </div>
+
+      <div class="guide-grid">
+        <div>
+          <div class="steps">
+            <div class="step"><span class="step-num">01</span><div><h3>Create the job</h3><p>Send a POST request to <code>/crawl</code> with the request body defined by your API schema. Keep the returned job ID.</p></div></div>
+            <div class="step"><span class="step-num">02</span><div><h3>Subscribe to events</h3><p>Connect to <code>/crawl/{job_id}/events</code> and update your interface as events arrive.</p></div></div>
+            <div class="step"><span class="step-num">03</span><div><h3>Download the ZIP</h3><p>When the job is complete, request <code>/crawl/{job_id}/zip</code> to download the offline copy.</p></div></div>
+          </div>
+          <div class="inline-note"><strong>Request format:</strong> Open the interactive API schema at <a href="./docs"><code>/docs</code></a> to see the exact required fields and data types for the crawl request.</div>
+        </div>
+
+        <div>
+          <div class="code-panel">
+            <div class="code-head"><span>Start a crawl · cURL</span><span>TERMINAL</span></div>
+            <pre><code>curl -X POST "http://localhost:8000/crawl" \
+  -H "Content-Type: application/json" \
+  -d '&lt;request JSON from /docs&gt;'</code></pre>
+          </div>
+          <div class="code-panel" style="margin-top:14px">
+            <div class="code-head"><span>Listen for live events · JavaScript</span><span>FRONTEND</span></div>
+            <pre><code><span class="code-comment">// Replace JOB_ID with the ID returned by POST /crawl.</span>
+const jobId = "REPLACE_WITH_JOB_ID";
+const source = new <span class="code-fn">EventSource</span>(
+  `/crawl/${jobId}/events`
+);
+
+source.<span class="code-key">onmessage</span> = (event) =&gt; {
+  <span class="code-comment">// Inspect the event payload and update your progress UI.</span>
+  console.log(event.data);
+};
+
+source.<span class="code-key">onerror</span> = () =&gt; {
+  console.error("Event stream connection issue");
+};</code></pre>
+          </div>
+          <div class="code-panel" style="margin-top:14px">
+            <div class="code-head"><span>Download the result</span><span>HTTP</span></div>
+            <pre><code>GET /crawl/JOB_ID/zip</code></pre>
+          </div>
+          <div class="inline-note"><strong>Testing SSE:</strong> FastAPI's built-in Swagger UI does not display streaming responses as a live event stream. Use a browser, an SSE-compatible client, or the frontend's <code>EventSource</code> API.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="shell section" id="workflow">
+      <div class="section-heading">
+        <div>
+          <div class="section-kicker">03 / Under the hood</div>
+          <h2>How a crawl becomes<br>an offline archive.</h2>
+        </div>
+        <p class="section-intro">The crawler discovers resources, processes their URLs, saves fetched content, and updates local references after crawling finishes.</p>
+      </div>
+      <div class="workflow">
+        <div class="workflow-grid">
+          <div class="flow-item"><span>01 · INPUT</span><strong>Starting URL &amp; rules</strong></div>
+          <div class="flow-item"><span>02 · DISCOVER</span><strong>Fetch &amp; parse HTML/CSS</strong></div>
+          <div class="flow-item"><span>03 · PROCESS</span><strong>Clean, normalize &amp; validate</strong></div>
+          <div class="flow-item"><span>04 · SAVE</span><strong>Store fetched resources</strong></div>
+          <div class="flow-item"><span>05 · PREPARE</span><strong>Convert links &amp; package ZIP</strong></div>
+        </div>
+        <p class="workflow-caption">The initial crawl stays within the path of the user-provided starting URL. Allowed-host and disallowed-URL rules further control which discovered URLs are accepted.</p>
+      </div>
+
+      <div class="details-grid">
+        <article class="detail-card"><h3>HTML and CSS parsing</h3><p>Beautiful Soup extracts URL references from HTML. Custom regular-expression patterns identify supported CSS references, with comment removal before parsing.</p></article>
+        <article class="detail-card"><h3>Custom URL processing</h3><p>Extracted URLs pass through cleaning, normalization, validation, component parsing, and user-defined filtering before they enter the crawl queue.</p></article>
+        <article class="detail-card"><h3>Recursive crawling</h3><p>A URL queue drives discovery. The crawler tracks processed URLs to avoid repeatedly fetching the same resource.</p></article>
+        <article class="detail-card"><h3>Offline conversion</h3><p>After crawling, references to successfully fetched resources are converted to relative local paths. Unfetched references are preserved with a failure note.</p></article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="shell footer-inner">
+      <span>OFFLINE CRAWLER <span aria-hidden="true">·</span> Built for reading beyond the connection.</span>
+      <div class="footer-links"><a href="./docs">Swagger UI</a><a href="./redoc">ReDoc</a><a href="#top">Back to top ↑</a></div>
+    </div>
+  </footer>
+
+  <script>
+    document.querySelectorAll("[data-copy]").forEach((button) => {
+      button.addEventListener("click", async () => {
+        const value = button.getAttribute("data-copy");
+        const original = button.textContent;
+        try {
+          await navigator.clipboard.writeText(value);
+          button.textContent = "COPIED";
+        } catch {
+          button.textContent = "SELECT PATH";
+        }
+        window.setTimeout(() => { button.textContent = original; }, 1400);
+      });
+    });
+  </script>
+</body>
+</html>
